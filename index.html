@@ -30,6 +30,43 @@
         "ticker ticker";
     }
 
+    /* Tijd-simulator balk (alleen zichtbaar met ?test in URL) */
+    #test-bar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      font-size: 0.9rem;
+    }
+    #test-bar.visible { display: flex; }
+    #test-bar select, #test-bar input, #test-bar button {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    #test-bar button {
+      background: #f59e0b;
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    #test-bar button.reset-btn {
+      background: #475569;
+      color: #fff;
+    }
+
     /* Nachtmodus overlay (22:30 - 07:00) */
     #night-overlay {
       position: fixed;
@@ -39,8 +76,8 @@
       display: none;
       align-items: center;
       justify-content: center;
-      color: #111827;
-      font-size: 1rem;
+      color: #334155;
+      font-size: 1.1rem;
       user-select: none;
     }
     #night-overlay.active { display: flex; }
@@ -345,6 +382,23 @@
 </head>
 <body>
 
+  <!-- Tijd-simulator (alleen actief als ?test in URL staat) -->
+  <div id="test-bar">
+    <span style="color:#fbbf24; font-weight:800;">⏱ PREVIEW:</span>
+    <select id="sim-dag">
+      <option value="1">Maandag</option>
+      <option value="2">Dinsdag</option>
+      <option value="3" selected>Woensdag</option>
+      <option value="4">Donderdag</option>
+      <option value="5">Vrijdag</option>
+      <option value="6">Zaterdag</option>
+      <option value="0">Zondag</option>
+    </select>
+    <input type="time" id="sim-tijd" value="17:25">
+    <button onclick="toepassenSimulatie()">Toon tijdstip</button>
+    <button class="reset-btn" onclick="resetSimulatie()">Echte tijd</button>
+  </div>
+
   <!-- Nachtmodus scherm (22:30 - 07:00) -->
   <div id="night-overlay">Slaapstand actief (22:30 - 07:00)</div>
 
@@ -423,8 +477,41 @@
     let slideTimer = null;
     let countdownTarget = null;
     let isNachtModus = false;
+    let gesimuleerdeDatum = null;
 
-    // 8 Gympies Discipline SVG-iconen (zwart silhouet op #78b82a groen)
+    // Toon testbalk als ?test in de URL staat
+    if (window.location.search.includes('test')) {
+      document.getElementById('test-bar').classList.add('visible');
+    }
+
+    function getActueleTijd() {
+      return gesimuleerdeDatum ? new Date(gesimuleerdeDatum) : new Date();
+    }
+
+    function toepassenSimulatie() {
+      const gewensteDag = parseInt(document.getElementById('sim-dag').value, 10);
+      const [uur, min] = document.getElementById('sim-tijd').value.split(':').map(Number);
+
+      const basis = new Date();
+      const verschilDagen = gewensteDag - basis.getDay();
+      basis.setDate(basis.getDate() + verschilDagen);
+      basis.setHours(uur, min, 0, 0);
+
+      gesimuleerdeDatum = basis;
+      laatsteMinuutCheck = -1;
+      updateClock();
+      updateLessonsDisplay(gesimuleerdeDatum);
+    }
+
+    function resetSimulatie() {
+      gesimuleerdeDatum = null;
+      laatsteMinuutCheck = -1;
+      const nu = new Date();
+      updateClock();
+      updateLessonsDisplay(nu);
+    }
+
+    // 8 Gympies Discipline SVG-iconen
     function getDisciplineSvg(discipline) {
       const d = discipline.toLowerCase();
       if (d.includes('kleuter')) {
@@ -448,17 +535,14 @@
       if (d.includes('open')) {
         return `<svg viewBox="0 0 64 64" fill="#000"><path d="M12 56V10h40v46M18 56V16h28v40" fill="none" stroke="#000" stroke-width="3"/><circle cx="32" cy="24" r="4.5"/><path d="M24 14l4 13h8l4-13h-4l-3 9h-2l-3-9z"/><path d="M28 29h8v14h-2v11h-3V43h-1v11h-3V43h-1z"/></svg>`;
       }
-      // GGym / standaard
       return `<svg viewBox="0 0 64 64" fill="#000"><path d="M28 54h24v-6H36v-6h-8z"/><circle cx="22" cy="18" r="4.5"/><path d="M17 24h9l8 6-2 3-6-4v11l5 14h-4l-4-11-4 11h-4l4-14z"/><circle cx="42" cy="24" r="4.5"/><path d="M37 30h9v12h-3v12h-3V42h-3z"/></svg>`;
     }
 
-    // Dag-naam naar JS getDay() (0 = zondag, 1 = maandag, ...)
     const DAG_MAP = {
       'zondag': 0, 'maandag': 1, 'dinsdag': 2, 'woensdag': 3,
       'donderdag': 4, 'vrijdag': 5, 'zaterdag': 6
     };
 
-    // Parseer "13u40-14u30" naar start- en eindminuten vanaf 00:00
     function parseUurBereik(uurStr) {
       const m = uurStr.match(/(\d{1,2})[u:](\d{2})\s*-\s*(\d{1,2})[u:](\d{2})/i);
       if (!m) return null;
@@ -468,7 +552,6 @@
       };
     }
 
-    // Update "Nu in de zaal" & "Start binnenkort"
     function updateLessonsDisplay(nu) {
       const wrapper = document.getElementById('lessons-wrapper');
       if (!alleLessen || alleLessen.length === 0) {
@@ -540,7 +623,6 @@
 
       if (bijna.length > 0) {
         bijnaSec.style.display = 'block';
-        // Toon max 3 aankomende lessen zodat het altijd netjes past
         bijnaList.innerHTML = bijna.slice(0, 3).map(l => renderKaart(l, 'bijna')).join('');
       } else {
         bijnaSec.style.display = 'none';
@@ -567,13 +649,12 @@
 
     let laatsteMinuutCheck = -1;
     function updateClock() {
-      const nu = new Date();
+      const nu = getActueleTijd();
       checkNightMode(nu);
 
       document.getElementById('clock-time').textContent = nu.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
       document.getElementById('clock-date').textContent = nu.toLocaleDateString('nl-BE', { weekday: 'short', day: 'numeric', month: 'short' });
 
-      // Lessen elke minuut herberekenen
       if (nu.getMinutes() !== laatsteMinuutCheck) {
         laatsteMinuutCheck = nu.getMinutes();
         updateLessonsDisplay(nu);
@@ -626,11 +707,9 @@
         appData = data;
         document.getElementById('club-name').textContent = data.config.CLUB_NAAM || 'De Gympies Keerbergen';
 
-        // Lessen opslaan en direct tonen
         alleLessen = data.lessen || [];
-        updateLessonsDisplay(new Date());
+        updateLessonsDisplay(getActueleTijd());
 
-        // Afteller instellen
         const cdBox = document.getElementById('countdown-container');
         if (data.afteller) {
           cdBox.style.display = 'block';
@@ -644,7 +723,6 @@
           countdownTarget = null;
         }
 
-        // Nieuwsbalk vullen
         const ticker = document.getElementById('ticker-content');
         if (data.nieuws && data.nieuws.length > 0) {
           ticker.innerHTML = data.nieuws.map(n =>
@@ -652,7 +730,6 @@
           ).join('');
         }
 
-        // Playlist bouwen
         const nieuwePlaylist = [];
         (data.slides || []).forEach(s => nieuwePlaylist.push({ type: 'image', ...s }));
         (data.socials || []).forEach(s => nieuwePlaylist.push({ type: 'social', ...s }));
