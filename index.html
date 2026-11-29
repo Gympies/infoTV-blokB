@@ -23,7 +23,7 @@
       overflow: hidden;
       display: grid;
       grid-template-rows: 1fr 64px;
-      grid-template-columns: 1fr 380px;
+      grid-template-columns: 1fr 360px;
       grid-template-areas:
         "main sidebar"
         "ticker ticker";
@@ -38,7 +38,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      color: #111827; /* Nauwelijks zichtbaar, voorkomt OLED/LCD inbranden */
+      color: #111827;
       font-size: 1rem;
       user-select: none;
     }
@@ -55,8 +55,17 @@
       overflow: hidden;
     }
 
+    #slides-container {
+      position: absolute;
+      inset: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .slide-img {
       position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -81,7 +90,6 @@
       height: 100%;
       border: none;
     }
-    /* Verticale video's (TikTok / Insta / Shorts) netjes centreren */
     #video-frame.vertical {
       width: 480px;
       max-width: 90%;
@@ -143,391 +151,8 @@
       grid-area: sidebar;
       background: var(--panel-bg);
       border-left: 1px solid rgba(255,255,255,0.08);
-      padding: 28px 24px;
+      padding: 24px 22px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .club-header {
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      border-bottom: 2px solid rgba(255,255,255,0.1);
-      padding-bottom: 14px;
-    }
-
-    .clock-box { text-align: center; background: rgba(0,0,0,0.25); padding: 18px; border-radius: 16px; }
-    #clock-time { font-size: 3.4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-    #clock-date { font-size: 1.1rem; color: var(--text-muted); margin-top: 6px; text-transform: capitalize; }
-
-    .countdown-box {
-      background: var(--accent);
-      padding: 22px 18px;
-      border-radius: 16px;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-    }
-    .countdown-label { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
-    .countdown-event { font-size: 1.5rem; font-weight: 800; margin: 6px 0 14px; }
-    .countdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .cd-unit { background: rgba(0,0,0,0.25); padding: 10px 4px; border-radius: 10px; }
-    .cd-num { font-size: 1.9rem; font-weight: 800; line-height: 1; }
-    .cd-txt { font-size: 0.75rem; text-transform: uppercase; opacity: 0.85; margin-top: 4px; }
-    .countdown-sub { font-size: 0.95rem; margin-top: 12px; font-weight: 500; }
-
-    .weather-box {
-      background: rgba(0,0,0,0.25);
-      padding: 16px 20px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .weather-temp { font-size: 2.2rem; font-weight: 700; }
-    .weather-city { font-size: 1rem; color: var(--text-muted); }
-
-    /* Nieuwsbalk onderaan */
-    #ticker-bar {
-      grid-area: ticker;
-      background: #090d16;
-      border-top: 2px solid var(--accent);
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      position: relative;
-    }
-    .ticker-label {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 800;
-      padding: 0 24px;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      z-index: 2;
-      letter-spacing: 1px;
-    }
-    .ticker-track {
-      white-space: nowrap;
-      display: inline-block;
-      padding-left: 100%;
-      animation: tickerScroll 35s linear infinite;
-      font-size: 1.4rem;
-      font-weight: 500;
-    }
-    .ticker-item { margin-right: 60px; }
-    .ticker-item.belangrijk { color: #fbbf24; font-weight: 700; }
-
-    @keyframes tickerScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Nachtmodus scherm (22:30 - 07:00) -->
-  <div id="night-overlay">Slaapstand actief (22:30 - 07:00)</div>
-
-  <main id="main-stage">
-    <div id="slides-container"></div>
-
-    <!-- Video / Social Embed speler -->
-    <div id="video-container">
-      <iframe id="video-frame" src="" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
-    </div>
-
-    <!-- Social Card (fallback of profiellink met QR) -->
-    <div id="social-card">
-      <div>
-        <div id="sc-platform" class="social-badge">Instagram</div>
-        <div id="sc-title" class="social-title">Volg onze club!</div>
-        <div id="sc-url" class="social-url"></div>
-      </div>
-      <div id="sc-qr-wrap" class="social-qr">
-        <img id="sc-qr-img" src="" alt="QR Code">
-      </div>
-    </div>
-
-    <div id="progress-bar"></div>
-  </main>
-
-  <aside id="sidebar">
-    <div>
-      <div id="club-name" class="club-header">Club InfoTV</div>
-      <div class="clock-box" style="margin-top: 20px;">
-        <div id="clock-time">00:00</div>
-        <div id="clock-date">Laden...</div>
-      </div>
-    </div>
-
-    <div id="countdown-container" class="countdown-box" style="display: none;">
-      <div class="countdown-label">Aftellen naar</div>
-      <div id="cd-title" class="countdown-event">Evenement</div>
-      <div class="countdown-grid">
-        <div class="cd-unit"><div id="cd-days" class="cd-num">0</div><div class="cd-txt">Dagen</div></div>
-        <div class="cd-unit"><div id="cd-hours" class="cd-num">0</div><div class="cd-txt">Uur</div></div>
-        <div class="cd-unit"><div id="cd-mins" class="cd-num">0</div><div class="cd-txt">Min</div></div>
-      </div>
-      <div id="cd-sub" class="countdown-sub"></div>
-    </div>
-
-    <div id="weather-container" class="weather-box" style="display: none;">
-      <div>
-        <div id="weather-city" class="weather-city">Weer</div>
-        <div id="weather-desc" style="font-size: 0.9rem; color: #cbd5e1;">Actueel</div>
-      </div>
-      <div id="weather-temp" class="weather-temp">--°C</div>
-    </div>
-  </aside>
-
-  <footer id="ticker-bar">
-    <div class="ticker-label">NIEUWS</div>
-    <div id="ticker-content" class="ticker-track">Welkom in de turnzaal!</div>
-  </footer>
-
-  <script>
-    // PLAK HIER DE URL VAN JE GOOGLE APPS SCRIPT WEB-APP:
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeA2UkTV0LM3rQz9iBvXthiWI2VCqGYNjX2zJUKaWgnrj4Hd8U_PM-I6qwaIczk1s9zw/exec"
-
-    // Nachtmodus uren (22:30 tot 07:00)
-    const NACHT_START_MIN = 22 * 60 + 30; // 1350
-    const NACHT_EIND_MIN  = 7 * 60 + 0;   // 420
-
-    let appData = null;
-    let playlist = [];
-    let currentIndex = 0;
-    let slideTimer = null;
-    let countdownTarget = null;
-    let isNachtModus = false;
-
-    // 1. Controleer of het nachtmodus is (22:30 - 07:00)
-    function checkNightMode(nu) {
-      const huidigeMin = nu.getHours() * 60 + nu.getMinutes();
-      const moetSlapen = (huidigeMin >= NACHT_START_MIN || huidigeMin < NACHT_EIND_MIN);
-      const overlay = document.getElementById('night-overlay');
-
-      if (moetSlapen && !isNachtModus) {
-        isNachtModus = true;
-        overlay.classList.add('active');
-        clearTimeout(slideTimer);
-        slideTimer = null;
-        // Stop eventueel spelende video
-        document.getElementById('video-frame').src = '';
-      } else if (!moetSlapen && isNachtModus) {
-        isNachtModus = false;
-        overlay.classList.remove('active');
-        if (playlist.length > 0 && !slideTimer) playNext();
-      }
-    }
-
-    // 2. Klok & Afteller bijwerken
-    function updateClock() {
-      const nu = new Date();
-      checkNightMode(nu);
-
-      document.getElementById('clock-time').textContent = nu.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
-      document.getElementById('clock-date').textContent = nu.toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
-
-      if (countdownTarget) {
-        const diff = countdownTarget - nu;
-        if (diff > 0) {
-          const dagen = Math.floor(diff / (1000 * 60 * 60 * 24));
-          const uren = Math.floor((diff / (1000 * 60 * 60)) % 24);
-          const mins = Math.floor((diff / 1000 / 60) % 60);
-          document.getElementById('cd-days').textContent = dagen;
-          document.getElementById('cd-hours').textContent = uren;
-          document.getElementById('cd-mins').textContent = mins;
-        }
-      }
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    // 3. Weer ophalen via Open-Meteo
-    async function fetchWeather(locatie) {
-      try {
-        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(locatie)}&count=1&language=nl`);
-        const geo = await geoRes.json();
-        if (!geo.results || !geo.results.length) return;
-        const { latitude, longitude, name } = geo.results[0];
-
-        const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
-        const w = await wRes.json();
-        document.getElementById('weather-container').style.display = 'flex';
-        document.getElementById('weather-city').textContent = name;
-        document.getElementById('weather-temp').textContent = `${Math.round(w.current_weather.temperature)}°C`;
-      } catch (e) { console.warn('Weer fout:', e); }
-    }
-
-    // 4. URL parser voor YouTube, TikTok en Instagram embeds
-    function parseEmbedUrl(rawUrl) {
-      if (!rawUrl) return null;
-      const url = rawUrl.trim();
-
-      // YouTube (normale video, youtu.be of Shorts)
-      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (ytMatch) {
-        const isShort = url.includes('/shorts/');
-        return {
-          embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=1&controls=0&loop=1&playlist=${ytMatch[1]}&rel=0`,
-          vertical: isShort
-        };
-      }
-
-      // TikTok video (bijv. https://www.tiktok.com/@gebruiker/video/7345678901234567890)
-      const ttMatch = url.match(/tiktok\.com\/.*\/video\/(\d+)/);
-      if (ttMatch) {
-        return {
-          embedUrl: `https://www.tiktok.com/embed/v2/${ttMatch[1]}?lang=nl-NL`,
-          vertical: true
-        };
-      }
-
-      // Instagram specifieke post of reel (bijv. instagram.com/p/CODE/ of instagram.com/reel/CODE/)
-      const igMatch = url.match(/instagram\.com\/(?:p|reel|tv)\/([a-zA-Z0-9_-]+)/);
-      if (igMatch) {
-        return {
-          embedUrl: `https://www.instagram.com/p/${igMatch[1]}/embed/captioned/`,
-          vertical: true
-        };
-      }
-
-      return null; // Geen directe video-URL -> toon Social Card met QR
-    }
-
-    // 5. Data ophalen van Google Apps Script
-    async function fetchData() {
-      try {
-        const res = await fetch(APPS_SCRIPT_URL);
-        const data = await res.json();
-        if (data.status !== 'ok') return;
-
-        appData = data;
-        document.getElementById('club-name').textContent = data.config.CLUB_NAAM || 'InfoTV';
-
-        // Afteller instellen
-        const cdBox = document.getElementById('countdown-container');
-        if (data.afteller) {
-          cdBox.style.display = 'block';
-          cdBox.style.background = data.afteller.kleur || '#e63946';
-          document.documentElement.style.setProperty('--accent', data.afteller.kleur || '#e63946');
-          document.getElementById('cd-title').textContent = data.afteller.naam;
-          document.getElementById('cd-sub').textContent = data.afteller.subtitel;
-          countdownTarget = new Date(data.afteller.datumIso);
-        } else {
-          cdBox.style.display = 'none';
-          countdownTarget = null;
-        }
-
-        // Weer instellen
-        if (String(data.config.TOON_WEER).toUpperCase() === 'WAAR' || data.config.TOON_WEER === true) {
-          fetchWeather(data.config.LOCATIE_WEER || 'Keerbergen');
-        }
-
-        // Nieuwsbalk vullen
-        const ticker = document.getElementById('ticker-content');
-        if (data.nieuws && data.nieuws.length > 0) {
-          ticker.innerHTML = data.nieuws.map(n =>
-            `<span class="ticker-item ${n.prioriteit === 'Belangrijk' ? 'belangrijk' : ''}">• ${n.bericht}</span>`
-          ).join('');
-        }
-
-        // Playlist bouwen
-        const nieuwePlaylist = [];
-        (data.slides || []).forEach(s => nieuwePlaylist.push({ type: 'image', ...s }));
-        (data.socials || []).forEach(s => nieuwePlaylist.push({ type: 'social', ...s }));
-
-        if (nieuwePlaylist.length > 0) {
-          playlist = nieuwePlaylist;
-          renderImages();
-          if (!slideTimer && !isNachtModus) playNext();
-        }
-
-        const min = Number(data.config.VERVERS_INTERVAL_MIN) || 5;
-        setTimeout(fetchData, min * 60 * 1000);
-
-      } catch (err) {
-        console.error('Fout bij ophalen data:', err);
-        setTimeout(fetchData, 60 * 1000);
-      }
-    }
-
-    function renderImages() {
-      const container = document.getElementById('slides-container');
-      container.innerHTML = '';
-      playlist.forEach((item, idx) => {
-        if (item.type === 'image') {
-          const img = document.createElement('img');
-          img.src = item.url;
-          img.className = 'slide-img';
-          img.id = `slide-${idx}`;
-          container.appendChild(img);
-        }
-      });
-    }
-
-    function playNext() {
-      if (isNachtModus || playlist.length === 0) return;
-      if (currentIndex >= playlist.length) currentIndex = 0;
-
-      const item = playlist[currentIndex];
-      const duurMs = (item.duurSec || 10) * 1000;
-
-      // Vorige weergave resetten
-      document.querySelectorAll('.slide-img').forEach(el => el.classList.remove('active'));
-      const socialCard = document.getElementById('social-card');
-      const videoContainer = document.getElementById('video-container');
-      const videoFrame = document.getElementById('video-frame');
-
-      socialCard.classList.remove('active');
-      videoContainer.classList.remove('active');
-      videoFrame.src = '';
-
-      if (item.type === 'image') {
-        const img = document.getElementById(`slide-${currentIndex}`);
-        if (img) img.classList.add('active');
-
-      } else if (item.type === 'social') {
-        const embedInfo = parseEmbedUrl(item.url);
-
-        if (embedInfo) {
-          // Toon embedded video/post (YouTube, TikTok of Instagram Reel/Post)
-          videoFrame.className = embedInfo.vertical ? 'vertical' : '';
-          videoFrame.src = embedInfo.embedUrl;
-          videoContainer.classList.add('active');
-        } else {
-          // Toon Social Card + QR code (bijv. voor algemene profielpagina's)
-          document.getElementById('sc-platform').textContent = item.platform;
-          document.getElementById('sc-title').textContent = item.titel;
-          document.getElementById('sc-url').textContent = item.url;
-          const qrWrap = document.getElementById('sc-qr-wrap');
-          if (item.qrTonen && item.url) {
-            qrWrap.style.display = 'block';
-            document.getElementById('sc-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(item.url)}`;
-          } else {
-            qrWrap.style.display = 'none';
-          }
-          socialCard.classList.add('active');
-        }
-      }
-
-      // Voortgangsbalk animeren
-      const bar = document.getElementById('progress-bar');
-      bar.style.transition = 'none';
-      bar.style.width = '0%';
-      setTimeout(() => {
-        bar.style.transition = `width ${duurMs}ms linear`;
-        bar.style.width = '100%';
-      }, 50);
-
-      currentIndex++;
-      slideTimer = setTimeout(playNext, duurMs);
-    }
-
-    fetchData();
-  </script>
-</body>
-</html>
+      justify-content: flex-start;
+      gap: 20px
