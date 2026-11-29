@@ -9,6 +9,7 @@
       --bg-dark: #0f172a;
       --panel-bg: #1e293b;
       --accent: #e63946;
+      --gympies-green: #78b82a;
       --text-light: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -23,7 +24,7 @@
       overflow: hidden;
       display: grid;
       grid-template-rows: 1fr 64px;
-      grid-template-columns: 1fr 360px;
+      grid-template-columns: 1fr 410px;
       grid-template-areas:
         "main sidebar"
         "ticker ticker";
@@ -85,11 +86,7 @@
       z-index: 4;
     }
     #video-container.active { display: flex; }
-    #video-frame {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
+    #video-frame { width: 100%; height: 100%; border: none; }
     #video-frame.vertical {
       width: 480px;
       max-width: 90%;
@@ -99,7 +96,7 @@
       background: #111;
     }
 
-    /* Social Card fallback / profiel weergave */
+    /* Social Card */
     #social-card {
       position: absolute;
       inset: 40px;
@@ -127,15 +124,9 @@
     }
     .social-title { font-size: 3rem; font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
     .social-url { font-size: 1.3rem; color: var(--text-muted); word-break: break-all; }
-    .social-qr {
-      background: #fff;
-      padding: 20px;
-      border-radius: 20px;
-      flex-shrink: 0;
-    }
+    .social-qr { background: #fff; padding: 20px; border-radius: 20px; flex-shrink: 0; }
     .social-qr img { width: 260px; height: 260px; display: block; }
 
-    /* Voortgangsbalk onderaan slide */
     #progress-bar {
       position: absolute;
       bottom: 0;
@@ -151,56 +142,168 @@
       grid-area: sidebar;
       background: var(--panel-bg);
       border-left: 1px solid rgba(255,255,255,0.08);
-      padding: 24px 22px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
-      gap: 20px;
+      justify-content: space-between;
+      gap: 14px;
+      overflow: hidden;
     }
 
-    .club-header {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       border-bottom: 2px solid rgba(255,255,255,0.1);
-      padding-bottom: 12px;
+      padding-bottom: 10px;
+      gap: 10px;
     }
+    .club-header {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .clock-compact {
+      text-align: right;
+      background: rgba(0,0,0,0.25);
+      padding: 6px 12px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    #clock-time { font-size: 1.55rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    #clock-date { font-size: 0.78rem; color: var(--text-muted); text-transform: capitalize; }
 
-    .clock-box {
-      text-align: center;
-      background: rgba(0,0,0,0.22);
-      padding: 12px 14px;
-      border-radius: 14px;
+    /* Live Lessen Blok */
+    #lessons-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
     }
-    #clock-time {
-      font-size: 2.2rem;
-      font-weight: 700;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-    }
-    #clock-date {
-      font-size: 0.95rem;
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
       color: var(--text-muted);
-      margin-top: 4px;
-      text-transform: capitalize;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--gympies-green);
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 8px var(--gympies-green);
+    }
+    .lessons-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lesson-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .lesson-card.nu-bezig {
+      border-left: 4px solid var(--gympies-green);
+      background: rgba(120, 184, 42, 0.12);
+    }
+    .lesson-card.bijna {
+      border-left: 4px solid #f59e0b;
+    }
+    .lesson-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--gympies-green);
+      border: 2px solid #000;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .lesson-icon svg {
+      width: 38px;
+      height: 38px;
+    }
+    .lesson-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .lesson-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .lesson-disc {
+      font-size: 0.95rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .zaal-badge {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .lesson-card.nu-bezig .zaal-badge {
+      background: var(--gympies-green);
+      color: #000;
+      border-color: #000;
+    }
+    .lesson-group {
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+    .lesson-time {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .status-tag {
+      font-weight: 700;
+      color: var(--gympies-green);
+    }
+    .lesson-card.bijna .status-tag {
+      color: #fbbf24;
     }
 
+    /* Compacte Afteller onderaan zijbalk */
     .countdown-box {
       background: var(--accent);
-      padding: 24px 18px;
-      border-radius: 16px;
+      padding: 14px 14px;
+      border-radius: 14px;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      margin-top: auto;
-      margin-bottom: auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      flex-shrink: 0;
     }
-    .countdown-label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
-    .countdown-event { font-size: 1.55rem; font-weight: 800; margin: 6px 0 16px; }
-    .countdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .cd-unit { background: rgba(0,0,0,0.25); padding: 10px 4px; border-radius: 10px; }
-    .cd-num { font-size: 1.85rem; font-weight: 800; line-height: 1; }
-    .cd-txt { font-size: 0.75rem; text-transform: uppercase; opacity: 0.85; margin-top: 4px; }
-    .countdown-sub { font-size: 0.95rem; margin-top: 14px; font-weight: 500; line-height: 1.35; }
+    .countdown-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+    .countdown-event { font-size: 1.25rem; font-weight: 800; margin: 3px 0 10px; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .cd-unit { background: rgba(0,0,0,0.25); padding: 7px 4px; border-radius: 8px; }
+    .cd-num { font-size: 1.4rem; font-weight: 800; line-height: 1; }
+    .cd-txt { font-size: 0.68rem; text-transform: uppercase; opacity: 0.85; margin-top: 2px; }
+    .countdown-sub { font-size: 0.82rem; margin-top: 9px; font-weight: 500; line-height: 1.25; }
 
     /* Nieuwsbalk onderaan */
     #ticker-bar {
@@ -248,12 +351,10 @@
   <main id="main-stage">
     <div id="slides-container"></div>
 
-    <!-- Video / Social Embed speler -->
     <div id="video-container">
       <iframe id="video-frame" src="" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
     </div>
 
-    <!-- Social Card (fallback of profiellink met QR) -->
     <div id="social-card">
       <div>
         <div id="sc-platform" class="social-badge">Instagram</div>
@@ -269,14 +370,29 @@
   </main>
 
   <aside id="sidebar">
-    <div>
-      <div id="club-name" class="club-header">Club InfoTV</div>
-      <div class="clock-box" style="margin-top: 16px;">
+    <!-- Bovenbalk met Clubnaam & compacte klok -->
+    <div class="top-bar">
+      <div id="club-name" class="club-header">De Gympies Keerbergen</div>
+      <div class="clock-compact">
         <div id="clock-time">00:00</div>
         <div id="clock-date">Laden...</div>
       </div>
     </div>
 
+    <!-- Live Lessenrooster (Nu bezig & Straks) -->
+    <div id="lessons-wrapper" style="display: none;">
+      <div id="nu-bezig-section" style="display: none;">
+        <div class="section-title" style="margin-bottom: 6px;"><span class="live-dot"></span> Nu in de zaal</div>
+        <div id="nu-bezig-list" class="lessons-list"></div>
+      </div>
+
+      <div id="bijna-section" style="display: none;">
+        <div class="section-title" style="margin-bottom: 6px;">⏳ Start binnenkort</div>
+        <div id="bijna-list" class="lessons-list"></div>
+      </div>
+    </div>
+
+    <!-- Afteller -->
     <div id="countdown-container" class="countdown-box" style="display: none;">
       <div class="countdown-label">Aftellen naar</div>
       <div id="cd-title" class="countdown-event">Evenement</div>
@@ -297,18 +413,140 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeA2UkTV0LM3rQz9iBvXthiWI2VCqGYNjX2zJUKaWgnrj4Hd8U_PM-I6qwaIczk1s9zw/exec";
 
-    // Nachtmodus uren (22:30 tot 07:00)
-    const NACHT_START_MIN = 22 * 60 + 30; // 1350
-    const NACHT_EIND_MIN  = 7 * 60 + 0;   // 420
+    const NACHT_START_MIN = 22 * 60 + 30;
+    const NACHT_EIND_MIN  = 7 * 60 + 0;
 
     let appData = null;
+    let alleLessen = [];
     let playlist = [];
     let currentIndex = 0;
     let slideTimer = null;
     let countdownTarget = null;
     let isNachtModus = false;
 
-    // 1. Controleer of het nachtmodus is (22:30 - 07:00)
+    // 8 Gympies Discipline SVG-iconen (zwart silhouet op #78b82a groen)
+    function getDisciplineSvg(discipline) {
+      const d = discipline.toLowerCase();
+      if (d.includes('kleuter')) {
+        return `<svg viewBox="0 0 64 64" fill="#000"><circle cx="20" cy="18" r="5"/><path d="M12 10l5 12h6l5-12h-4l-4 8-4-8z"/><path d="M15 24h10l3 14h-4v14h-4V38h-2v14h-4V38h-4z"/><circle cx="44" cy="16" r="5.5"/><path d="M35 8l6 13h6l6-13h-4l-5 9-5-9z"/><path d="M39 23h10v16h-3v13h-4V39h-3z"/></svg>`;
+      }
+      if (d.includes('meisjes')) {
+        return `<svg viewBox="0 0 64 64" fill="#000"><rect x="10" y="46" width="44" height="5" rx="2"/><rect x="28" y="51" width="8" height="7"/><circle cx="26" cy="16" r="5"/><path d="M24 22l4 10 12-4 2 4-14 6v8h-5V22z"/><path d="M24 24l-8 7 3 3 6-5z"/></svg>`;
+      }
+      if (d.includes('jongens')) {
+        return `<svg viewBox="0 0 64 64" fill="#000"><path d="M21 6l-4 18M43 6l4 18" stroke="#000" stroke-width="3"/><circle cx="17" cy="25" r="3.5" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="47" cy="25" r="3.5" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="32" cy="18" r="5"/><path d="M17 25h30v5H36v13h3v15h-4V44h-6v14h-4V43h3V30H17z"/></svg>`;
+      }
+      if (d.includes('trampoline')) {
+        return `<svg viewBox="0 0 64 64" fill="#000"><rect x="12" y="44" width="40" height="4" rx="1"/><path d="M14 48l-3 10M50 48l3 10M24 48v10M40 48v10" stroke="#000" stroke-width="3"/><circle cx="32" cy="12" r="4.5"/><path d="M20 14l12 6 12-6 2 3-11 6v6l13 7-2 3-14-6-14 6-2-3 13-7v-6l-11-6z"/></svg>`;
+      }
+      if (d.includes('tumbling')) {
+        return `<svg viewBox="0 0 64 64" fill="#000"><circle cx="24" cy="34" r="4.5"/><path d="M36 10c4 12 4 32 0 44l-5-2c3-10 3-30 0-40z"/></svg>`;
+      }
+      if (d.includes('rope')) {
+        return `<svg viewBox="0 0 64 64" fill="#000"><path d="M18 36C14 14 22 8 32 8s18 6 14 28" fill="none" stroke="#000" stroke-width="3"/><circle cx="32" cy="19" r="5"/><path d="M22 26h20l2 10h-4l-1-6h-2v24h-4V40h-2v14h-4V30h-2l-1 6h-4z"/></svg>`;
+      }
+      if (d.includes('open')) {
+        return `<svg viewBox="0 0 64 64" fill="#000"><path d="M12 56V10h40v46M18 56V16h28v40" fill="none" stroke="#000" stroke-width="3"/><circle cx="32" cy="24" r="4.5"/><path d="M24 14l4 13h8l4-13h-4l-3 9h-2l-3-9z"/><path d="M28 29h8v14h-2v11h-3V43h-1v11h-3V43h-1z"/></svg>`;
+      }
+      // GGym / standaard
+      return `<svg viewBox="0 0 64 64" fill="#000"><path d="M28 54h24v-6H36v-6h-8z"/><circle cx="22" cy="18" r="4.5"/><path d="M17 24h9l8 6-2 3-6-4v11l5 14h-4l-4-11-4 11h-4l4-14z"/><circle cx="42" cy="24" r="4.5"/><path d="M37 30h9v12h-3v12h-3V42h-3z"/></svg>`;
+    }
+
+    // Dag-naam naar JS getDay() (0 = zondag, 1 = maandag, ...)
+    const DAG_MAP = {
+      'zondag': 0, 'maandag': 1, 'dinsdag': 2, 'woensdag': 3,
+      'donderdag': 4, 'vrijdag': 5, 'zaterdag': 6
+    };
+
+    // Parseer "13u40-14u30" naar start- en eindminuten vanaf 00:00
+    function parseUurBereik(uurStr) {
+      const m = uurStr.match(/(\d{1,2})[u:](\d{2})\s*-\s*(\d{1,2})[u:](\d{2})/i);
+      if (!m) return null;
+      return {
+        startMin: parseInt(m[1], 10) * 60 + parseInt(m[2], 10),
+        eindMin: parseInt(m[3], 10) * 60 + parseInt(m[4], 10)
+      };
+    }
+
+    // Update "Nu in de zaal" & "Start binnenkort"
+    function updateLessonsDisplay(nu) {
+      const wrapper = document.getElementById('lessons-wrapper');
+      if (!alleLessen || alleLessen.length === 0) {
+        wrapper.style.display = 'none';
+        return;
+      }
+
+      const huidigeDag = nu.getDay();
+      const huidigeMin = nu.getHours() * 60 + nu.getMinutes();
+
+      const nuBezig = [];
+      const bijna = [];
+
+      alleLessen.forEach(les => {
+        if (DAG_MAP[les.dag] !== huidigeDag) return;
+        const bereik = parseUurBereik(les.uur);
+        if (!bereik) return;
+
+        if (huidigeMin >= bereik.startMin && huidigeMin < bereik.eindMin) {
+          const restMin = bereik.eindMin - huidigeMin;
+          nuBezig.push({ ...les, statusTekst: `Nog ${restMin} min` });
+        } else if (bereik.startMin > huidigeMin && (bereik.startMin - huidigeMin) <= 60) {
+          const overMin = bereik.startMin - huidigeMin;
+          bijna.push({ ...les, startMin: bereik.startMin, statusTekst: `Start over ${overMin} min` });
+        }
+      });
+
+      bijna.sort((a, b) => a.startMin - b.startMin);
+
+      const nuSec = document.getElementById('nu-bezig-section');
+      const nuList = document.getElementById('nu-bezig-list');
+      const bijnaSec = document.getElementById('bijna-section');
+      const bijnaList = document.getElementById('bijna-list');
+
+      if (nuBezig.length === 0 && bijna.length === 0) {
+        wrapper.style.display = 'none';
+        return;
+      }
+
+      wrapper.style.display = 'flex';
+
+      const renderKaart = (les, type) => `
+        <div class="lesson-card ${type}">
+          <div class="lesson-icon">
+            ${les.afbeelding && les.afbeelding.startsWith('http')
+              ? `<img src="${les.afbeelding}" style="width:100%;height:100%;object-fit:cover;">`
+              : getDisciplineSvg(les.discipline)}
+          </div>
+          <div class="lesson-info">
+            <div class="lesson-top">
+              <div class="lesson-disc">${les.discipline}</div>
+              <span class="zaal-badge">Zaal ${les.zaal}</span>
+            </div>
+            <div class="lesson-group">${les.groep}</div>
+            <div class="lesson-time">
+              <span>${les.uur}</span>
+              <span class="status-tag">${les.statusTekst}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (nuBezig.length > 0) {
+        nuSec.style.display = 'block';
+        nuList.innerHTML = nuBezig.map(l => renderKaart(l, 'nu-bezig')).join('');
+      } else {
+        nuSec.style.display = 'none';
+      }
+
+      if (bijna.length > 0) {
+        bijnaSec.style.display = 'block';
+        // Toon max 3 aankomende lessen zodat het altijd netjes past
+        bijnaList.innerHTML = bijna.slice(0, 3).map(l => renderKaart(l, 'bijna')).join('');
+      } else {
+        bijnaSec.style.display = 'none';
+      }
+    }
+
     function checkNightMode(nu) {
       const huidigeMin = nu.getHours() * 60 + nu.getMinutes();
       const moetSlapen = (huidigeMin >= NACHT_START_MIN || huidigeMin < NACHT_EIND_MIN);
@@ -327,30 +565,32 @@
       }
     }
 
-    // 2. Klok & Afteller bijwerken
+    let laatsteMinuutCheck = -1;
     function updateClock() {
       const nu = new Date();
       checkNightMode(nu);
 
       document.getElementById('clock-time').textContent = nu.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
-      document.getElementById('clock-date').textContent = nu.toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('clock-date').textContent = nu.toLocaleDateString('nl-BE', { weekday: 'short', day: 'numeric', month: 'short' });
+
+      // Lessen elke minuut herberekenen
+      if (nu.getMinutes() !== laatsteMinuutCheck) {
+        laatsteMinuutCheck = nu.getMinutes();
+        updateLessonsDisplay(nu);
+      }
 
       if (countdownTarget) {
         const diff = countdownTarget - nu;
         if (diff > 0) {
-          const dagen = Math.floor(diff / (1000 * 60 * 60 * 24));
-          const uren = Math.floor((diff / (1000 * 60 * 60)) % 24);
-          const mins = Math.floor((diff / 1000 / 60) % 60);
-          document.getElementById('cd-days').textContent = dagen;
-          document.getElementById('cd-hours').textContent = uren;
-          document.getElementById('cd-mins').textContent = mins;
+          document.getElementById('cd-days').textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+          document.getElementById('cd-hours').textContent = Math.floor((diff / (1000 * 60 * 60)) % 24);
+          document.getElementById('cd-mins').textContent = Math.floor((diff / 1000 / 60) % 60);
         }
       }
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    // 3. URL parser voor YouTube, TikTok en Instagram embeds
     function parseEmbedUrl(rawUrl) {
       if (!rawUrl) return null;
       const url = rawUrl.trim();
@@ -366,24 +606,17 @@
 
       const ttMatch = url.match(/tiktok\.com\/.*\/video\/(\d+)/);
       if (ttMatch) {
-        return {
-          embedUrl: `https://www.tiktok.com/embed/v2/${ttMatch[1]}?lang=nl-NL`,
-          vertical: true
-        };
+        return { embedUrl: `https://www.tiktok.com/embed/v2/${ttMatch[1]}?lang=nl-NL`, vertical: true };
       }
 
       const igMatch = url.match(/instagram\.com\/(?:p|reel|tv)\/([a-zA-Z0-9_-]+)/);
       if (igMatch) {
-        return {
-          embedUrl: `https://www.instagram.com/p/${igMatch[1]}/embed/captioned/`,
-          vertical: true
-        };
+        return { embedUrl: `https://www.instagram.com/p/${igMatch[1]}/embed/captioned/`, vertical: true };
       }
 
       return null;
     }
 
-    // 4. Data ophalen van Google Apps Script
     async function fetchData() {
       try {
         const res = await fetch(APPS_SCRIPT_URL);
@@ -391,7 +624,11 @@
         if (data.status !== 'ok') return;
 
         appData = data;
-        document.getElementById('club-name').textContent = data.config.CLUB_NAAM || 'InfoTV';
+        document.getElementById('club-name').textContent = data.config.CLUB_NAAM || 'De Gympies Keerbergen';
+
+        // Lessen opslaan en direct tonen
+        alleLessen = data.lessen || [];
+        updateLessonsDisplay(new Date());
 
         // Afteller instellen
         const cdBox = document.getElementById('countdown-container');
