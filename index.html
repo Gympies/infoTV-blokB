@@ -155,4 +155,355 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 20px
+      gap: 20px;
+    }
+
+    .club-header {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+      padding-bottom: 12px;
+    }
+
+    .clock-box {
+      text-align: center;
+      background: rgba(0,0,0,0.22);
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+    #clock-time {
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    #clock-date {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-transform: capitalize;
+    }
+
+    .countdown-box {
+      background: var(--accent);
+      padding: 24px 18px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+    .countdown-label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+    .countdown-event { font-size: 1.55rem; font-weight: 800; margin: 6px 0 16px; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cd-unit { background: rgba(0,0,0,0.25); padding: 10px 4px; border-radius: 10px; }
+    .cd-num { font-size: 1.85rem; font-weight: 800; line-height: 1; }
+    .cd-txt { font-size: 0.75rem; text-transform: uppercase; opacity: 0.85; margin-top: 4px; }
+    .countdown-sub { font-size: 0.95rem; margin-top: 14px; font-weight: 500; line-height: 1.35; }
+
+    /* Nieuwsbalk onderaan */
+    #ticker-bar {
+      grid-area: ticker;
+      background: #090d16;
+      border-top: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .ticker-label {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      padding: 0 24px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      z-index: 2;
+      letter-spacing: 1px;
+    }
+    .ticker-track {
+      white-space: nowrap;
+      display: inline-block;
+      padding-left: 100%;
+      animation: tickerScroll 35s linear infinite;
+      font-size: 1.4rem;
+      font-weight: 500;
+    }
+    .ticker-item { margin-right: 60px; }
+    .ticker-item.belangrijk { color: #fbbf24; font-weight: 700; }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nachtmodus scherm (22:30 - 07:00) -->
+  <div id="night-overlay">Slaapstand actief (22:30 - 07:00)</div>
+
+  <main id="main-stage">
+    <div id="slides-container"></div>
+
+    <!-- Video / Social Embed speler -->
+    <div id="video-container">
+      <iframe id="video-frame" src="" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+    </div>
+
+    <!-- Social Card (fallback of profiellink met QR) -->
+    <div id="social-card">
+      <div>
+        <div id="sc-platform" class="social-badge">Instagram</div>
+        <div id="sc-title" class="social-title">Volg onze club!</div>
+        <div id="sc-url" class="social-url"></div>
+      </div>
+      <div id="sc-qr-wrap" class="social-qr">
+        <img id="sc-qr-img" src="" alt="QR Code">
+      </div>
+    </div>
+
+    <div id="progress-bar"></div>
+  </main>
+
+  <aside id="sidebar">
+    <div>
+      <div id="club-name" class="club-header">Club InfoTV</div>
+      <div class="clock-box" style="margin-top: 16px;">
+        <div id="clock-time">00:00</div>
+        <div id="clock-date">Laden...</div>
+      </div>
+    </div>
+
+    <div id="countdown-container" class="countdown-box" style="display: none;">
+      <div class="countdown-label">Aftellen naar</div>
+      <div id="cd-title" class="countdown-event">Evenement</div>
+      <div class="countdown-grid">
+        <div class="cd-unit"><div id="cd-days" class="cd-num">0</div><div class="cd-txt">Dagen</div></div>
+        <div class="cd-unit"><div id="cd-hours" class="cd-num">0</div><div class="cd-txt">Uur</div></div>
+        <div class="cd-unit"><div id="cd-mins" class="cd-num">0</div><div class="cd-txt">Min</div></div>
+      </div>
+      <div id="cd-sub" class="countdown-sub"></div>
+    </div>
+  </aside>
+
+  <footer id="ticker-bar">
+    <div class="ticker-label">NIEUWS</div>
+    <div id="ticker-content" class="ticker-track">Welkom in de turnzaal!</div>
+  </footer>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeA2UkTV0LM3rQz9iBvXthiWI2VCqGYNjX2zJUKaWgnrj4Hd8U_PM-I6qwaIczk1s9zw/exec";
+
+    // Nachtmodus uren (22:30 tot 07:00)
+    const NACHT_START_MIN = 22 * 60 + 30; // 1350
+    const NACHT_EIND_MIN  = 7 * 60 + 0;   // 420
+
+    let appData = null;
+    let playlist = [];
+    let currentIndex = 0;
+    let slideTimer = null;
+    let countdownTarget = null;
+    let isNachtModus = false;
+
+    // 1. Controleer of het nachtmodus is (22:30 - 07:00)
+    function checkNightMode(nu) {
+      const huidigeMin = nu.getHours() * 60 + nu.getMinutes();
+      const moetSlapen = (huidigeMin >= NACHT_START_MIN || huidigeMin < NACHT_EIND_MIN);
+      const overlay = document.getElementById('night-overlay');
+
+      if (moetSlapen && !isNachtModus) {
+        isNachtModus = true;
+        overlay.classList.add('active');
+        clearTimeout(slideTimer);
+        slideTimer = null;
+        document.getElementById('video-frame').src = '';
+      } else if (!moetSlapen && isNachtModus) {
+        isNachtModus = false;
+        overlay.classList.remove('active');
+        if (playlist.length > 0 && !slideTimer) playNext();
+      }
+    }
+
+    // 2. Klok & Afteller bijwerken
+    function updateClock() {
+      const nu = new Date();
+      checkNightMode(nu);
+
+      document.getElementById('clock-time').textContent = nu.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('clock-date').textContent = nu.toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+
+      if (countdownTarget) {
+        const diff = countdownTarget - nu;
+        if (diff > 0) {
+          const dagen = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const uren = Math.floor((diff / (1000 * 60 * 60)) % 24);
+          const mins = Math.floor((diff / 1000 / 60) % 60);
+          document.getElementById('cd-days').textContent = dagen;
+          document.getElementById('cd-hours').textContent = uren;
+          document.getElementById('cd-mins').textContent = mins;
+        }
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 3. URL parser voor YouTube, TikTok en Instagram embeds
+    function parseEmbedUrl(rawUrl) {
+      if (!rawUrl) return null;
+      const url = rawUrl.trim();
+
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        const isShort = url.includes('/shorts/');
+        return {
+          embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=1&controls=0&loop=1&playlist=${ytMatch[1]}&rel=0`,
+          vertical: isShort
+        };
+      }
+
+      const ttMatch = url.match(/tiktok\.com\/.*\/video\/(\d+)/);
+      if (ttMatch) {
+        return {
+          embedUrl: `https://www.tiktok.com/embed/v2/${ttMatch[1]}?lang=nl-NL`,
+          vertical: true
+        };
+      }
+
+      const igMatch = url.match(/instagram\.com\/(?:p|reel|tv)\/([a-zA-Z0-9_-]+)/);
+      if (igMatch) {
+        return {
+          embedUrl: `https://www.instagram.com/p/${igMatch[1]}/embed/captioned/`,
+          vertical: true
+        };
+      }
+
+      return null;
+    }
+
+    // 4. Data ophalen van Google Apps Script
+    async function fetchData() {
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const data = await res.json();
+        if (data.status !== 'ok') return;
+
+        appData = data;
+        document.getElementById('club-name').textContent = data.config.CLUB_NAAM || 'InfoTV';
+
+        // Afteller instellen
+        const cdBox = document.getElementById('countdown-container');
+        if (data.afteller) {
+          cdBox.style.display = 'block';
+          cdBox.style.background = data.afteller.kleur || '#e63946';
+          document.documentElement.style.setProperty('--accent', data.afteller.kleur || '#e63946');
+          document.getElementById('cd-title').textContent = data.afteller.naam;
+          document.getElementById('cd-sub').textContent = data.afteller.subtitel;
+          countdownTarget = new Date(data.afteller.datumIso);
+        } else {
+          cdBox.style.display = 'none';
+          countdownTarget = null;
+        }
+
+        // Nieuwsbalk vullen
+        const ticker = document.getElementById('ticker-content');
+        if (data.nieuws && data.nieuws.length > 0) {
+          ticker.innerHTML = data.nieuws.map(n =>
+            `<span class="ticker-item ${n.prioriteit === 'Belangrijk' ? 'belangrijk' : ''}">• ${n.bericht}</span>`
+          ).join('');
+        }
+
+        // Playlist bouwen
+        const nieuwePlaylist = [];
+        (data.slides || []).forEach(s => nieuwePlaylist.push({ type: 'image', ...s }));
+        (data.socials || []).forEach(s => nieuwePlaylist.push({ type: 'social', ...s }));
+
+        if (nieuwePlaylist.length > 0) {
+          playlist = nieuwePlaylist;
+          renderImages();
+          if (!slideTimer && !isNachtModus) playNext();
+        }
+
+        const min = Number(data.config.VERVERS_INTERVAL_MIN) || 5;
+        setTimeout(fetchData, min * 60 * 1000);
+
+      } catch (err) {
+        console.error('Fout bij ophalen data:', err);
+        setTimeout(fetchData, 60 * 1000);
+      }
+    }
+
+    function renderImages() {
+      const container = document.getElementById('slides-container');
+      container.innerHTML = '';
+      playlist.forEach((item, idx) => {
+        if (item.type === 'image') {
+          const img = document.createElement('img');
+          img.src = item.url;
+          img.className = 'slide-img';
+          img.id = `slide-${idx}`;
+          container.appendChild(img);
+        }
+      });
+    }
+
+    function playNext() {
+      if (isNachtModus || playlist.length === 0) return;
+      if (currentIndex >= playlist.length) currentIndex = 0;
+
+      const item = playlist[currentIndex];
+      const duurMs = (item.duurSec || 10) * 1000;
+
+      document.querySelectorAll('.slide-img').forEach(el => el.classList.remove('active'));
+      const socialCard = document.getElementById('social-card');
+      const videoContainer = document.getElementById('video-container');
+      const videoFrame = document.getElementById('video-frame');
+
+      socialCard.classList.remove('active');
+      videoContainer.classList.remove('active');
+      videoFrame.src = '';
+
+      if (item.type === 'image') {
+        const img = document.getElementById(`slide-${currentIndex}`);
+        if (img) img.classList.add('active');
+
+      } else if (item.type === 'social') {
+        const embedInfo = parseEmbedUrl(item.url);
+
+        if (embedInfo) {
+          videoFrame.className = embedInfo.vertical ? 'vertical' : '';
+          videoFrame.src = embedInfo.embedUrl;
+          videoContainer.classList.add('active');
+        } else {
+          document.getElementById('sc-platform').textContent = item.platform;
+          document.getElementById('sc-title').textContent = item.titel;
+          document.getElementById('sc-url').textContent = item.url;
+          const qrWrap = document.getElementById('sc-qr-wrap');
+          if (item.qrTonen && item.url) {
+            qrWrap.style.display = 'block';
+            document.getElementById('sc-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(item.url)}`;
+          } else {
+            qrWrap.style.display = 'none';
+          }
+          socialCard.classList.add('active');
+        }
+      }
+
+      const bar = document.getElementById('progress-bar');
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      setTimeout(() => {
+        bar.style.transition = `width ${duurMs}ms linear`;
+        bar.style.width = '100%';
+      }, 50);
+
+      currentIndex++;
+      slideTimer = setTimeout(playNext, duurMs);
+    }
+
+    fetchData();
+  </script>
+</body>
+</html>
