@@ -724,3 +724,238 @@
       const timeStr = `${hh}:${mm}`;
 
       const dagenKort = ["Zo", "Ma", "Di", "Wo", "Do", "Vr", "Za"];
+      const dagenLang = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+      const maanden = ["Jan", "Feb", "Mrt", "Apr", "Mei", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
+
+      document.getElementById("clock-time").textContent = timeStr;
+      document.getElementById("clock-date").textContent = `${dagenKort[now.getDay()]} ${now.getDate()} ${maanden[now.getMonth()]}`;
+      document.getElementById("day-label").textContent = dagenLang[now.getDay()];
+
+      const nachtActief = isSlaapstandActief(now);
+      const nightOverlay = document.getElementById("night-overlay");
+      if (nachtActief) {
+        document.getElementById("night-clock").textContent = timeStr;
+        const einde = (appData.instellingen && appData.instellingen.SLAAP_EINDE) || "07:00";
+        document.getElementById("night-sub").textContent = `De Gympies Keerbergen — Scherm terug actief om ${einde}`;
+        nightOverlay.style.display = "flex";
+      } else {
+        nightOverlay.style.display = "none";
+      }
+
+      updateCountdown(now);
+      renderLessons(now);
+    }
+
+    // Afteller berekenen
+    function updateCountdown(now) {
+      const card = document.getElementById("countdown-card");
+      const af = appData.afteller;
+
+      if (!af || !af.doelDatum) {
+        card.style.display = "none";
+        return;
+      }
+
+      const target = new Date(af.doelDatum);
+      const diffMs = target - now;
+
+      if (diffMs <= 0) {
+        card.style.display = "none";
+        return;
+      }
+
+      card.style.display = "block";
+      document.getElementById("cd-title").textContent = af.titel;
+      document.getElementById("cd-sub").textContent = af.subtekst || "";
+
+      const totalMins = Math.floor(diffMs / 60000);
+      const days = Math.floor(totalMins / (60 * 24));
+      const hours = Math.floor((totalMins % (60 * 24)) / 60);
+      const mins = totalMins % 60;
+
+      document.getElementById("cd-days").textContent = days;
+      document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+    }
+
+    // Aangepaste SVG-discipline-iconen
+    function getDisciplineSvg(discipline) {
+      const d = (discipline || "").toLowerCase();
+      if (d.includes("trampoline") || d.includes("airtrack")) {
+        return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 16h20M4 16l2 4M20 16l-2 4M7 11c2-3 8-3 10 0"/><circle cx="12" cy="6" r="2"/></svg>`;
+      }
+      if (d.includes("toestel") || d.includes("rek") || d.includes("brug") || d.includes("balk")) {
+        return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V6M20 20V6M2 8h20"/><circle cx="12" cy="12" r="2"/></svg>`;
+      }
+      if (d.includes("kleuter") || d.includes("basis") || d.includes("multi")) {
+        return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15 9 22 9 16 14 18 21 12 17 6 21 8 14 2 9 9 9 12 2"/></svg>`;
+      }
+      if (d.includes("acro") || d.includes("demo") || d.includes("dans")) {
+        return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="2"/><path d="M7 21l5-7 5 7M6 11l6 3 6-3"/></svg>`;
+      }
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="2"/><path d="M5 9l7 3 7-3M12 12v5l-3 4M12 17l3 4"/></svg>`;
+    }
+
+    function timeToMinutes(tStr) {
+      const [h, m] = (tStr || "0:0").split(":").map(Number);
+      return h * 60 + (m || 0);
+    }
+
+    // Lessen per zaal renderen (actief & eerstvolgend)
+    function renderLessons(now) {
+      const container = document.getElementById("lessons-list");
+      const dagen = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+      const vandaag = dagen[now.getDay()];
+      const nuMin = now.getHours() * 60 + now.getMinutes();
+
+      const dagLessen = (appData.lessen || []).filter(l => l.dag === vandaag);
+      if (dagLessen.length === 0) {
+        container.innerHTML = `<div class="empty-lessons">Geen lessen gepland op ${vandaag}.</div>`;
+        return;
+      }
+
+      const perZaal = {};
+      dagLessen.forEach(les => {
+        const zaal = les.zaal || "Turnhal";
+        if (!perZaal[zaal]) perZaal[zaal] = [];
+        perZaal[zaal].push(les);
+      });
+
+      let html = "";
+      Object.keys(perZaal).sort().forEach(zaal => {
+        const zLessen = perZaal[zaal].sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+        const relevant = zLessen.filter(l => timeToMinutes(l.einde) > nuMin).slice(0, 2);
+
+        if (relevant.length > 0) {
+          html += `<div class="hall-group-title">${zaal}</div>`;
+          relevant.forEach(les => {
+            const startM = timeToMinutes(les.start);
+            const eindeM = timeToMinutes(les.einde);
+            const isBezig = nuMin >= startM && nuMin < eindeM;
+
+            html += `
+              <div class="lesson-item ${isBezig ? "active" : ""}">
+                <div class="lesson-icon">${getDisciplineSvg(les.discipline)}</div>
+                <div class="lesson-info">
+                  <div class="lesson-top">
+                    <span class="lesson-time">${les.start} – ${les.einde}</span>
+                    <span class="status-pill ${isBezig ? "live" : "next"}">${isBezig ? "NU BEZIG" : "STRAKS"}</span>
+                  </div>
+                  <div class="lesson-name">${les.groep}</div>
+                  <div class="lesson-meta">${les.discipline}${les.trainer ? " • " + les.trainer : ""}</div>
+                </div>
+              </div>
+            `;
+          });
+        }
+      });
+
+      container.innerHTML = html || `<div class="empty-lessons">Alle lessen voor vandaag zijn afgelopen.</div>`;
+    }
+
+    // Nieuwsbalk renderen
+    function renderTicker() {
+      const el = document.getElementById("ticker-content");
+      const items = appData.nieuws && appData.nieuws.length > 0
+        ? appData.nieuws
+        : ["Welkom bij Turnclub De Gympies Keerbergen!"];
+
+      const joined = items.map(txt => `<span>${txt}</span>`).join(`<span class="ticker-sep">●</span>`);
+      el.innerHTML = joined + `<span class="ticker-sep">●</span>` + joined + `<span class="ticker-sep">●</span>`;
+    }
+
+    // Slides & Instagram afspelen
+    function showNextSlide() {
+      clearTimeout(slideTimer);
+      const stage = document.getElementById("stage-area");
+      const list = appData.playlist || [];
+
+      if (list.length === 0) {
+        stage.innerHTML = `<div style="color:var(--text-muted); font-weight:600;">Geen actieve slides gevonden in Slide_Planning.</div>`;
+        return;
+      }
+
+      if (currentSlideIndex >= list.length) currentSlideIndex = 0;
+      const item = list[currentSlideIndex];
+      const duurSec = Number(item.duur) || Number(appData.instellingen.SLIDE_DUUR_SEC) || 10;
+
+      if (item.type === "instagram") {
+        const hasPhoto = Boolean(item.fotoUrl);
+        const hasQr = Boolean(item.qrUrl);
+
+        stage.innerHTML = `
+          <div class="insta-container">
+            <div class="insta-badge">📸 ${item.titel || "Instagram"}</div>
+            <div class="insta-grid">
+              ${hasPhoto ? `<div class="insta-photo-wrap"><img src="${item.fotoUrl}" alt="Instagram foto" /></div>` : ""}
+              <div class="insta-content ${!hasPhoto ? "centered" : ""}">
+                <div class="insta-text">${item.tekst || ""}</div>
+                ${hasQr ? `
+                  <div class="insta-qr">
+                    <img src="${item.qrUrl}" alt="QR Code" />
+                    <span>Scan voor het volledige bericht</span>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="slide-progress-bar" id="progress-bar"></div>
+        `;
+      } else {
+        stage.innerHTML = `
+          <img class="slide-image" src="${item.url}" alt="${item.naam || "Slide"}" />
+          <div class="slide-progress-bar" id="progress-bar"></div>
+        `;
+      }
+
+      const bar = document.getElementById("progress-bar");
+      if (bar) {
+        bar.style.transition = "none";
+        bar.style.width = "0%";
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            bar.style.transition = `width ${duurSec}s linear`;
+            bar.style.width = "100%";
+          });
+        });
+      }
+
+      currentSlideIndex++;
+      slideTimer = setTimeout(showNextSlide, duurSec * 1000);
+    }
+
+    // Data ophalen van Google Apps Script
+    async function fetchInfoTvData() {
+      try {
+        const res = await fetch(API_URL, { cache: "no-store" });
+        const data = await res.json();
+
+        const wasEmpty = !appData.playlist || appData.playlist.length === 0;
+        appData = data;
+
+        const logoImg = document.getElementById("club-logo");
+        if (data.instellingen && data.instellingen.CLUB_LOGO) {
+          logoImg.src = data.instellingen.CLUB_LOGO;
+          logoImg.style.display = "block";
+        } else {
+          logoImg.style.display = "none";
+        }
+
+        renderTicker();
+        updateClockAndStatus();
+
+        if (wasEmpty && data.playlist && data.playlist.length > 0) {
+          showNextSlide();
+        }
+      } catch (err) {
+        console.error("Fout bij ophalen InfoTV data:", err);
+      }
+    }
+
+    updateClockAndStatus();
+    setInterval(updateClockAndStatus, 5000);
+    fetchInfoTvData();
+    setInterval(fetchInfoTvData, REFRESH_INTERVAL_MS);
+  </script>
+</body>
+</html>
