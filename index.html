@@ -3,22 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>InfoTV Turnzaal</title>
+  <title>InfoTV Turnzaal - De Gympies Keerbergen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #0f172a;
-      --panel-bg: #1e293b;
-      --accent: #e63946;
-      --gympies-green: #78b82a;
-      --text-light: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg-light: #F5F7F6;
+      --card-bg: #FFFFFF;
+      --border-light: #E2E8F0;
+      --gympies-green: #52B748;
+      --gympies-green-alt: #4CAF50;
+      --gympies-dark: #2E7D32;
+      --gympies-forest: #1B5E20;
+      --text-dark: #222222;
+      --text-body: #333333;
+      --text-muted: #64748B;
+      --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-light);
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-body);
       height: 100vh;
       width: 100vw;
       overflow: hidden;
@@ -30,55 +38,83 @@
         "ticker ticker";
     }
 
+    h1, h2, h3, .club-header, #clock-time, .section-title, .lesson-disc, .zaal-badge, .countdown-event, .cd-num, .ticker-label, .social-badge, .social-title {
+      font-family: 'Montserrat', sans-serif;
+    }
+
     /* Tijd-simulator balk (alleen zichtbaar met ?test in URL) */
     #test-bar {
       position: fixed;
       top: 12px;
       left: 12px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 2px solid #f59e0b;
-      border-radius: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--gympies-green);
+      border-radius: 8px;
       padding: 10px 14px;
       z-index: 10000;
       display: none;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
       font-size: 0.9rem;
+      color: var(--text-dark);
     }
     #test-bar.visible { display: flex; }
     #test-bar select, #test-bar input, #test-bar button {
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
-      padding: 5px 8px;
+      background: var(--bg-light);
+      color: var(--text-dark);
+      border: 1px solid var(--border-light);
+      padding: 6px 10px;
       border-radius: 6px;
       font-size: 0.85rem;
+      font-family: 'Open Sans', sans-serif;
+      font-weight: 600;
     }
     #test-bar button {
-      background: #f59e0b;
-      color: #000;
+      background: var(--gympies-green);
+      color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif;
       font-weight: 700;
       cursor: pointer;
       border: none;
+      transition: background-color 0.2s ease;
+    }
+    #test-bar button:hover {
+      background: var(--gympies-dark);
     }
     #test-bar button.reset-btn {
-      background: #475569;
-      color: #fff;
+      background: #222222;
+      color: #FFFFFF;
+    }
+    #test-bar button.reset-btn:hover {
+      background: #333333;
     }
 
     /* Nachtmodus overlay (22:30 - 07:00) */
     #night-overlay {
       position: fixed;
       inset: 0;
-      background: #000000;
+      background: #181A19;
       z-index: 9999;
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: #334155;
+      gap: 12px;
+      color: rgba(255, 255, 255, 0.65);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
       font-size: 1.1rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
       user-select: none;
+    }
+    #night-overlay::before {
+      content: "";
+      width: 48px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--gympies-dark);
     }
     #night-overlay.active { display: flex; }
 
@@ -89,7 +125,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #000;
+      background: var(--bg-light);
       overflow: hidden;
     }
 
@@ -99,13 +135,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
     }
 
     .slide-img {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      inset: 12px;
+      width: calc(100% - 24px);
+      height: calc(100% - 24px);
       object-fit: contain;
       opacity: 0;
       transition: opacity 0.8s ease-in-out;
@@ -115,12 +156,16 @@
     /* Video Embed Container */
     #video-container {
       position: absolute;
-      inset: 0;
-      background: #000;
+      inset: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      box-shadow: var(--shadow-card);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 4;
+      overflow: hidden;
     }
     #video-container.active { display: flex; }
     #video-frame { width: 100%; height: 100%; border: none; }
@@ -128,48 +173,109 @@
       width: 480px;
       max-width: 90%;
       height: 94%;
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-      background: #111;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      background: #222222;
     }
 
-    /* Social Card (Posts met foto + bijschrift + QR, of profiellink) */
+    /* Social Card */
     #social-card {
       position: absolute;
-      inset: 32px;
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 2px solid rgba(255,255,255,0.1);
-      border-radius: 24px;
+      inset: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-top: 6px solid var(--gympies-green);
+      border-radius: 8px;
+      box-shadow: var(--shadow-card);
       display: none;
       flex-direction: row;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       padding: 48px;
-      gap: 36px;
+      gap: 44px;
       z-index: 5;
     }
     #social-card.active { display: flex; }
+
+    #sc-post-img {
+      max-height: 480px;
+      max-width: 46%;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+      display: none;
+    }
+
+    #sc-text-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Gecentreerde weergave zodra er geen foto aanwezig is */
+    #social-card.no-photo #sc-text-wrap {
+      align-items: center;
+      text-align: center;
+      max-width: 820px;
+    }
+
     .social-badge {
       display: inline-block;
-      padding: 8px 20px;
-      border-radius: 999px;
-      background: var(--accent);
+      width: fit-content;
+      padding: 8px 18px;
+      border-radius: 6px;
+      background: var(--gympies-green);
+      color: #FFFFFF;
+      font-size: 0.85rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 18px;
+      letter-spacing: 0.05em;
+      margin-bottom: 20px;
     }
-    .social-title { font-size: 2.2rem; font-weight: 700; line-height: 1.3; margin-bottom: 16px; }
-    .social-url { font-size: 1.15rem; color: var(--text-muted); word-break: break-all; }
-    .social-qr { background: #fff; padding: 16px; border-radius: 18px; flex-shrink: 0; }
-    .social-qr img { width: 210px; height: 210px; display: block; }
+    .social-title {
+      font-size: 2.1rem;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--text-dark);
+      margin-bottom: 18px;
+      word-wrap: break-word;
+    }
+    #social-card.no-photo .social-title {
+      font-size: 2.45rem;
+    }
+    .social-url {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gympies-dark);
+      word-break: break-word;
+    }
+    .social-qr {
+      background: #FFFFFF;
+      padding: 14px;
+      border: 2px solid var(--border-light);
+      border-radius: 8px;
+      box-shadow: var(--shadow-card);
+      flex-shrink: 0;
+    }
+    .social-qr img {
+      width: 210px;
+      height: 210px;
+      display: block;
+    }
 
     #progress-bar {
       position: absolute;
-      bottom: 0;
-      left: 0;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
       height: 5px;
-      background: var(--accent);
+      background: var(--gympies-green);
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
       width: 0%;
       z-index: 10;
     }
@@ -177,9 +283,9 @@
     /* Zijbalk */
     #sidebar {
       grid-area: sidebar;
-      background: var(--panel-bg);
-      border-left: 1px solid rgba(255,255,255,0.08);
-      padding: 18px 20px;
+      background: var(--bg-light);
+      border-left: 1px solid var(--border-light);
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -191,50 +297,71 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 2px solid rgba(255,255,255,0.1);
-      padding-bottom: 10px;
+      background: #222222;
+      color: #FFFFFF;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border-bottom: 4px solid var(--gympies-green);
+      box-shadow: var(--shadow-card);
       gap: 10px;
     }
     .club-header {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 800;
       line-height: 1.2;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
     .clock-compact {
       text-align: right;
-      background: rgba(0,0,0,0.25);
+      background: var(--gympies-green);
+      color: #FFFFFF;
       padding: 6px 12px;
-      border-radius: 10px;
+      border-radius: 6px;
       flex-shrink: 0;
     }
-    #clock-time { font-size: 1.55rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    #clock-date { font-size: 0.78rem; color: var(--text-muted); text-transform: capitalize; }
+    #clock-time {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+    #clock-date {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      text-transform: capitalize;
+    }
 
     /* Live Lessen Blok */
     #lessons-wrapper {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       overflow: hidden;
     }
     .section-title {
       font-size: 0.78rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      color: var(--text-dark);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--gympies-green);
     }
     .live-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       background: var(--gympies-green);
       border-radius: 50%;
       display: inline-block;
-      box-shadow: 0 0 8px var(--gympies-green);
+      box-shadow: 0 0 0 3px rgba(82, 183, 72, 0.25);
     }
     .lessons-list {
       display: flex;
@@ -242,26 +369,28 @@
       gap: 8px;
     }
     .lesson-card {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      box-shadow: var(--shadow-card);
       padding: 8px 10px;
       display: flex;
       align-items: center;
       gap: 11px;
     }
     .lesson-card.nu-bezig {
-      border-left: 4px solid var(--gympies-green);
-      background: rgba(120, 184, 42, 0.12);
+      border-left: 5px solid var(--gympies-green);
+      background: #FFFFFF;
     }
     .lesson-card.bijna {
-      border-left: 4px solid #f59e0b;
+      border-left: 5px solid #222222;
+      background: #FFFFFF;
     }
     .lesson-icon {
       width: 48px;
       height: 48px;
       background: var(--gympies-green);
-      border: 2px solid #000;
+      border: 1px solid var(--gympies-dark);
       border-radius: 8px;
       flex-shrink: 0;
       display: flex;
@@ -270,8 +399,8 @@
       overflow: hidden;
     }
     .lesson-icon svg {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
     }
     .lesson-info {
       flex: 1;
@@ -284,31 +413,32 @@
       gap: 6px;
     }
     .lesson-disc {
-      font-size: 0.95rem;
-      font-weight: 800;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-dark);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .zaal-badge {
-      background: #0f172a;
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
+      background: #222222;
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       flex-shrink: 0;
     }
     .lesson-card.nu-bezig .zaal-badge {
       background: var(--gympies-green);
-      color: #000;
-      border-color: #000;
+      color: #FFFFFF;
     }
     .lesson-group {
-      font-size: 0.85rem;
-      color: #e2e8f0;
-      font-weight: 500;
+      font-size: 0.84rem;
+      color: var(--text-body);
+      font-weight: 600;
     }
     .lesson-time {
       font-size: 0.76rem;
@@ -316,63 +446,121 @@
       margin-top: 2px;
       display: flex;
       justify-content: space-between;
+      font-weight: 600;
     }
     .status-tag {
       font-weight: 700;
-      color: var(--gympies-green);
+      color: var(--gympies-dark);
     }
     .lesson-card.bijna .status-tag {
-      color: #fbbf24;
+      color: #222222;
     }
 
     /* Compacte Afteller onderaan zijbalk */
     .countdown-box {
-      background: var(--accent);
-      padding: 14px 14px;
-      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-top: 4px solid var(--gympies-green);
+      padding: 14px;
+      border-radius: 8px;
       text-align: center;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      box-shadow: var(--shadow-card);
       flex-shrink: 0;
+      color: var(--text-dark);
     }
-    .countdown-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
-    .countdown-event { font-size: 1.25rem; font-weight: 800; margin: 3px 0 10px; }
-    .countdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .cd-unit { background: rgba(0,0,0,0.25); padding: 7px 4px; border-radius: 8px; }
-    .cd-num { font-size: 1.4rem; font-weight: 800; line-height: 1; }
-    .cd-txt { font-size: 0.68rem; text-transform: uppercase; opacity: 0.85; margin-top: 2px; }
-    .countdown-sub { font-size: 0.82rem; margin-top: 9px; font-weight: 500; line-height: 1.25; }
+    .countdown-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gympies-dark);
+    }
+    .countdown-event {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin: 4px 0 10px;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .cd-unit {
+      background: var(--gympies-green);
+      color: #FFFFFF;
+      padding: 9px 4px;
+      border-radius: 6px;
+      border-bottom: 3px solid var(--gympies-dark);
+    }
+    .cd-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #FFFFFF;
+    }
+    .cd-txt {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.95);
+      margin-top: 3px;
+    }
+    .countdown-sub {
+      font-size: 0.82rem;
+      margin-top: 9px;
+      font-weight: 600;
+      color: var(--text-body);
+      line-height: 1.25;
+    }
 
     /* Nieuwsbalk onderaan */
     #ticker-bar {
       grid-area: ticker;
-      background: #090d16;
-      border-top: 2px solid var(--accent);
+      background: #FFFFFF;
+      border-top: 2px solid var(--gympies-green);
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
       display: flex;
       align-items: center;
       overflow: hidden;
       position: relative;
     }
     .ticker-label {
-      background: var(--accent);
-      color: #fff;
+      background: var(--gympies-green);
+      color: #FFFFFF;
       font-weight: 800;
+      font-size: 0.95rem;
       padding: 0 24px;
       height: 100%;
       display: flex;
       align-items: center;
       z-index: 2;
-      letter-spacing: 1px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
     .ticker-track {
       white-space: nowrap;
       display: inline-block;
       padding-left: 100%;
       animation: tickerScroll 35s linear infinite;
-      font-size: 1.4rem;
-      font-weight: 500;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text-dark);
     }
     .ticker-item { margin-right: 60px; }
-    .ticker-item.belangrijk { color: #fbbf24; font-weight: 700; }
+    .ticker-item::before {
+      content: "●";
+      color: var(--gympies-green);
+      margin-right: 10px;
+      font-size: 0.85em;
+    }
+    .ticker-item.belangrijk {
+      color: var(--gympies-dark);
+      font-weight: 700;
+    }
 
     @keyframes tickerScroll {
       0% { transform: translateX(0); }
@@ -384,7 +572,7 @@
 
   <!-- Tijd-simulator (alleen actief als ?test in URL staat) -->
   <div id="test-bar">
-    <span style="color:#fbbf24; font-weight:800;">⏱ PREVIEW:</span>
+    <span style="color:#2E7D32; font-family:'Montserrat',sans-serif; font-weight:800;">⏱ PREVIEW:</span>
     <select id="sim-dag">
       <option value="1">Maandag</option>
       <option value="2">Dinsdag</option>
@@ -410,7 +598,8 @@
     </div>
 
     <div id="social-card">
-      <div style="flex: 1; min-width: 0;">
+      <img id="sc-post-img" src="" alt="Social Post">
+      <div id="sc-text-wrap">
         <div id="sc-platform" class="social-badge">Instagram</div>
         <div id="sc-title" class="social-title">Volg onze club!</div>
         <div id="sc-url" class="social-url"></div>
@@ -424,7 +613,6 @@
   </main>
 
   <aside id="sidebar">
-    <!-- Bovenbalk met Clubnaam & compacte klok -->
     <div class="top-bar">
       <div id="club-name" class="club-header">De Gympies Keerbergen</div>
       <div class="clock-compact">
@@ -436,12 +624,12 @@
     <!-- Live Lessenrooster (Nu bezig & Straks) -->
     <div id="lessons-wrapper" style="display: none;">
       <div id="nu-bezig-section" style="display: none;">
-        <div class="section-title" style="margin-bottom: 6px;"><span class="live-dot"></span> Nu in de zaal</div>
+        <div class="section-title" style="margin-bottom: 8px;"><span class="live-dot"></span> Nu in de zaal</div>
         <div id="nu-bezig-list" class="lessons-list"></div>
       </div>
 
       <div id="bijna-section" style="display: none;">
-        <div class="section-title" style="margin-bottom: 6px;">⏳ Start binnenkort</div>
+        <div class="section-title" style="margin-bottom: 8px;">⏳ Start binnenkort</div>
         <div id="bijna-list" class="lessons-list"></div>
       </div>
     </div>
@@ -479,7 +667,6 @@
     let isNachtModus = false;
     let gesimuleerdeDatum = null;
 
-    // Toon testbalk als ?test in de URL staat
     if (window.location.search.includes('test')) {
       document.getElementById('test-bar').classList.add('visible');
     }
@@ -511,31 +698,30 @@
       updateLessonsDisplay(nu);
     }
 
-    // 8 Gympies Discipline SVG-iconen
     function getDisciplineSvg(discipline) {
       const d = discipline.toLowerCase();
       if (d.includes('kleuter')) {
-        return `<svg viewBox="0 0 64 64" fill="#000"><circle cx="20" cy="18" r="5"/><path d="M12 10l5 12h6l5-12h-4l-4 8-4-8z"/><path d="M15 24h10l3 14h-4v14h-4V38h-2v14h-4V38h-4z"/><circle cx="44" cy="16" r="5.5"/><path d="M35 8l6 13h6l6-13h-4l-5 9-5-9z"/><path d="M39 23h10v16h-3v13h-4V39h-3z"/></svg>`;
+        return `<svg viewBox="0 0 64 64" fill="#FFFFFF"><circle cx="20" cy="18" r="5"/><path d="M12 10l5 12h6l5-12h-4l-4 8-4-8z"/><path d="M15 24h10l3 14h-4v14h-4V38h-2v14h-4V38h-4z"/><circle cx="44" cy="16" r="5.5"/><path d="M35 8l6 13h6l6-13h-4l-5 9-5-9z"/><path d="M39 23h10v16h-3v13h-4V39h-3z"/></svg>`;
       }
       if (d.includes('meisjes')) {
-        return `<svg viewBox="0 0 64 64" fill="#000"><rect x="10" y="46" width="44" height="5" rx="2"/><rect x="28" y="51" width="8" height="7"/><circle cx="26" cy="16" r="5"/><path d="M24 22l4 10 12-4 2 4-14 6v8h-5V22z"/><path d="M24 24l-8 7 3 3 6-5z"/></svg>`;
+        return `<svg viewBox="0 0 64 64" fill="#FFFFFF"><rect x="10" y="46" width="44" height="5" rx="2"/><rect x="28" y="51" width="8" height="7"/><circle cx="26" cy="16" r="5"/><path d="M24 22l4 10 12-4 2 4-14 6v8h-5V22z"/><path d="M24 24l-8 7 3 3 6-5z"/></svg>`;
       }
       if (d.includes('jongens')) {
-        return `<svg viewBox="0 0 64 64" fill="#000"><path d="M21 6l-4 18M43 6l4 18" stroke="#000" stroke-width="3"/><circle cx="17" cy="25" r="3.5" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="47" cy="25" r="3.5" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="32" cy="18" r="5"/><path d="M17 25h30v5H36v13h3v15h-4V44h-6v14h-4V43h3V30H17z"/></svg>`;
+        return `<svg viewBox="0 0 64 64" fill="#FFFFFF"><path d="M21 6l-4 18M43 6l4 18" stroke="#FFFFFF" stroke-width="3"/><circle cx="17" cy="25" r="3.5" fill="none" stroke="#FFFFFF" stroke-width="2.5"/><circle cx="47" cy="25" r="3.5" fill="none" stroke="#FFFFFF" stroke-width="2.5"/><circle cx="32" cy="18" r="5"/><path d="M17 25h30v5H36v13h3v15h-4V44h-6v14h-4V43h3V30H17z"/></svg>`;
       }
       if (d.includes('trampoline')) {
-        return `<svg viewBox="0 0 64 64" fill="#000"><rect x="12" y="44" width="40" height="4" rx="1"/><path d="M14 48l-3 10M50 48l3 10M24 48v10M40 48v10" stroke="#000" stroke-width="3"/><circle cx="32" cy="12" r="4.5"/><path d="M20 14l12 6 12-6 2 3-11 6v6l13 7-2 3-14-6-14 6-2-3 13-7v-6l-11-6z"/></svg>`;
+        return `<svg viewBox="0 0 64 64" fill="#FFFFFF"><rect x="12" y="44" width="40" height="4" rx="1"/><path d="M14 48l-3 10M50 48l3 10M24 48v10M40 48v10" stroke="#FFFFFF" stroke-width="3"/><circle cx="32" cy="12" r="4.5"/><path d="M20 14l12 6 12-6 2 3-11 6v6l13 7-2 3-14-6-14 6-2-3 13-7v-6l-11-6z"/></svg>`;
       }
       if (d.includes('tumbling')) {
-        return `<svg viewBox="0 0 64 64" fill="#000"><circle cx="24" cy="34" r="4.5"/><path d="M36 10c4 12 4 32 0 44l-5-2c3-10 3-30 0-40z"/></svg>`;
+        return `<svg viewBox="0 0 64 64" fill="#FFFFFF"><circle cx="24" cy="34" r="4.5"/><path d="M36 10c4 12 4 32 0 44l-5-2c3-10 3-30 0-40z"/></svg>`;
       }
       if (d.includes('rope')) {
-        return `<svg viewBox="0 0 64 64" fill="#000"><path d="M18 36C14 14 22 8 32 8s18 6 14 28" fill="none" stroke="#000" stroke-width="3"/><circle cx="32" cy="19" r="5"/><path d="M22 26h20l2 10h-4l-1-6h-2v24h-4V40h-2v14h-4V30h-2l-1 6h-4z"/></svg>`;
+        return `<svg viewBox="0 0 64 64" fill="#FFFFFF"><path d="M18 36C14 14 22 8 32 8s18 6 14 28" fill="none" stroke="#FFFFFF" stroke-width="3"/><circle cx="32" cy="19" r="5"/><path d="M22 26h20l2 10h-4l-1-6h-2v24h-4V40h-2v14h-4V30h-2l-1 6h-4z"/></svg>`;
       }
       if (d.includes('open')) {
-        return `<svg viewBox="0 0 64 64" fill="#000"><path d="M12 56V10h40v46M18 56V16h28v40" fill="none" stroke="#000" stroke-width="3"/><circle cx="32" cy="24" r="4.5"/><path d="M24 14l4 13h8l4-13h-4l-3 9h-2l-3-9z"/><path d="M28 29h8v14h-2v11h-3V43h-1v11h-3V43h-1z"/></svg>`;
+        return `<svg viewBox="0 0 64 64" fill="#FFFFFF"><path d="M12 56V10h40v46M18 56V16h28v40" fill="none" stroke="#FFFFFF" stroke-width="3"/><circle cx="32" cy="24" r="4.5"/><path d="M24 14l4 13h8l4-13h-4l-3 9h-2l-3-9z"/><path d="M28 29h8v14h-2v11h-3V43h-1v11h-3V43h-1z"/></svg>`;
       }
-      return `<svg viewBox="0 0 64 64" fill="#000"><path d="M28 54h24v-6H36v-6h-8z"/><circle cx="22" cy="18" r="4.5"/><path d="M17 24h9l8 6-2 3-6-4v11l5 14h-4l-4-11-4 11h-4l4-14z"/><circle cx="42" cy="24" r="4.5"/><path d="M37 30h9v12h-3v12h-3V42h-3z"/></svg>`;
+      return `<svg viewBox="0 0 64 64" fill="#FFFFFF"><path d="M28 54h24v-6H36v-6h-8z"/><circle cx="22" cy="18" r="4.5"/><path d="M17 24h9l8 6-2 3-6-4v11l5 14h-4l-4-11-4 11h-4l4-14z"/><circle cx="42" cy="24" r="4.5"/><path d="M37 30h9v12h-3v12h-3V42h-3z"/></svg>`;
     }
 
     const DAG_MAP = {
@@ -713,8 +899,8 @@
         const cdBox = document.getElementById('countdown-container');
         if (data.afteller) {
           cdBox.style.display = 'block';
-          cdBox.style.background = data.afteller.kleur || '#e63946';
-          document.documentElement.style.setProperty('--accent', data.afteller.kleur || '#e63946');
+          const aftellerKleur = data.afteller.kleur || '#52B748';
+          cdBox.style.borderTopColor = aftellerKleur;
           document.getElementById('cd-title').textContent = data.afteller.naam;
           document.getElementById('cd-sub').textContent = data.afteller.subtitel;
           countdownTarget = new Date(data.afteller.datumIso);
@@ -726,12 +912,12 @@
         const ticker = document.getElementById('ticker-content');
         if (data.nieuws && data.nieuws.length > 0) {
           ticker.innerHTML = data.nieuws.map(n =>
-            `<span class="ticker-item ${n.prioriteit === 'Belangrijk' ? 'belangrijk' : ''}">• ${n.bericht}</span>`
+            `<span class="ticker-item ${n.prioriteit === 'Belangrijk' ? 'belangrijk' : ''}">${n.bericht}</span>`
           ).join('');
         }
 
         const nieuwePlaylist = [];
-        (data.slides || []).forEach(s => nieuwePlaylist.push({ type: 'image', ...s }));
+        (data.slides || []).forEach(s => nieuwePlaylist.push({ type: s.type || 'image', ...s }));
         (data.socials || []).forEach(s => nieuwePlaylist.push({ type: s.type || 'social', ...s }));
 
         if (nieuwePlaylist.length > 0) {
@@ -775,7 +961,7 @@
       const videoContainer = document.getElementById('video-container');
       const videoFrame = document.getElementById('video-frame');
 
-      socialCard.classList.remove('active');
+      socialCard.classList.remove('active', 'no-photo');
       videoContainer.classList.remove('active');
       videoFrame.src = '';
 
@@ -793,22 +979,22 @@
         } else {
           document.getElementById('sc-platform').textContent = item.platform;
           document.getElementById('sc-title').textContent = item.tekst || item.titel;
-          document.getElementById('sc-url').textContent = item.titel && item.tekst ? item.titel : item.url;
+          document.getElementById('sc-url').textContent = (item.titel && item.tekst) ? item.titel : item.url;
 
-          let postImg = document.getElementById('sc-post-img');
-          if (!postImg) {
-            postImg = document.createElement('img');
-            postImg.id = 'sc-post-img';
-            postImg.style.cssText = 'max-height: 460px; max-width: 45%; border-radius: 16px; object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,0.5);';
-            socialCard.prepend(postImg);
-          }
+          const postImg = document.getElementById('sc-post-img');
+          postImg.onerror = () => {
+            postImg.style.display = 'none';
+            socialCard.classList.add('no-photo');
+          };
+
           if (item.fotoUrl) {
             postImg.src = item.fotoUrl;
             postImg.style.display = 'block';
-            document.getElementById('sc-title').style.fontSize = '1.8rem';
+            socialCard.classList.remove('no-photo');
           } else {
+            postImg.src = '';
             postImg.style.display = 'none';
-            document.getElementById('sc-title').style.fontSize = '2.6rem';
+            socialCard.classList.add('no-photo');
           }
 
           const qrWrap = document.getElementById('sc-qr-wrap');
@@ -818,6 +1004,7 @@
           } else {
             qrWrap.style.display = 'none';
           }
+
           socialCard.classList.add('active');
         }
       }
